@@ -26,6 +26,14 @@ export default defineConfig({
         launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
       },
     },
+    {
+      // The app is phone-first: every flow also runs on a phone-sized touch screen.
+      name: 'mobile-chromium',
+      use: {
+        ...devices['Pixel 7'],
+        launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
+      },
+    },
   ],
   webServer: {
     // The dev server (not a production build) so React StrictMode's
