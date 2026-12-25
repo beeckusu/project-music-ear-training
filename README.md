@@ -50,6 +50,20 @@ npm run build
 
 This will create a `dist` folder with the production build.
 
+### Phone app (Expo, in progress)
+
+The app is moving to Expo so it runs on iPhone and Android. Its screens live in `src/app/`; for now there is one, a sound check that plays notes through the new synth (`src/audio/synth.ts`). The web app above keeps working until the practice screens are ported.
+
+The synth uses `react-native-audio-api`, which is native code, so the app runs in a development build rather than Expo Go:
+
+```bash
+npx eas-cli@latest init                                              # once: links the app to your Expo account
+npx eas-cli@latest build --profile development --platform android    # install the APK it produces on your phone
+npm start                                                            # then open the app; it loads the code from here
+```
+
+`npm run typecheck:native` type-checks the phone app.
+
 ## How to Use
 
 ### Ear Training Mode
