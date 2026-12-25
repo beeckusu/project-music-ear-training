@@ -33,7 +33,7 @@ interface ModeSelectorProps {
 }
 
 const ModeSelector: React.FC<ModeSelectorProps> = ({ onRestartGame }) => {
-  const { pendingSettings, updateModeSettings, updateTrainingType, isFirstTimeSetup, hasCompletedModeSetup, completeModeSetup } = useSettings();
+  const { pendingSettings, updateModeSettings, updateTrainingType, isFirstTimeSetup, hasCompletedModeSetup, completeModeSetup, commitPendingSettings } = useSettings();
   const selectedMode = pendingSettings.modes.selectedMode;
 
   const handleModeSelect = (mode: ModeType) => {
@@ -57,6 +57,9 @@ const ModeSelector: React.FC<ModeSelectorProps> = ({ onRestartGame }) => {
   }
 
   const handleBeginPractice = () => {
+    // Apply the mode/settings chosen during setup, then close setup.
+    // NoteIdentification starts the game once setup completes.
+    commitPendingSettings();
     completeModeSetup();
   };
 

@@ -89,6 +89,11 @@ const NoteIdentification: React.FC<NoteIdentificationProps> = ({
   const isGameCompleted = orchestratorRef.current?.isCompleted() || false;
   const isWaitingInput = orchestratorRef.current?.isWaitingInput() || false;
 
+  // Set when Start Practice opened first-time setup, so the game starts as
+  // soon as the user finishes setup ("Begin Practice") instead of making them
+  // click Start Practice a second time.
+  const startAfterSetupRef = useRef(false);
+
   // Initialize orchestrator once on mount
   useEffect(() => {
     if (!orchestratorRef.current) {
@@ -239,6 +244,7 @@ const NoteIdentification: React.FC<NoteIdentificationProps> = ({
           console.log('[NoteIdentification] Event received: requestFirstTimeSetup');
         }
         // Pure UI: Start first-time setup flow
+        startAfterSetupRef.current = true;
         startFirstTimeSetup();
       });
     }
@@ -304,6 +310,15 @@ const NoteIdentification: React.FC<NoteIdentificationProps> = ({
     }
   }, [isPaused]);
 
+  // Start the game once first-time setup completes. Declared after the
+  // settings and pause effects so the chosen settings are applied and the
+  // setup modal's auto-pause has been lifted before the first round begins.
+  useEffect(() => {
+    if (!startAfterSetupRef.current || !hasCompletedModeSetup || isPaused) return;
+    startAfterSetupRef.current = false;
+    orchestratorRef.current?.startPractice(true, false);
+  }, [hasCompletedModeSetup, isPaused]);
+
   // Handle external reset trigger
   useEffect(() => {
     if (resetTrigger && resetTrigger > 0) {
@@ -312,7 +327,10 @@ const NoteIdentification: React.FC<NoteIdentificationProps> = ({
     }
   }, [resetTrigger]);
 
-  // Report sandbox game state stats to parent
+  // Report sandbox game state stats to parent.
+  // gameState is mutated in place, so this runs after every render to pick up
+  // changes. The parent must bail out when the stats are unchanged (see
+  // handleSandboxStatsUpdate in App.tsx), or this loops forever.
   useEffect(() => {
     if (!onGameStateUpdate || !gameState) return;
     const mode = gameState.getMode();

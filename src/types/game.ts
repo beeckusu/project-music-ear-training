@@ -233,7 +233,7 @@ export const DEFAULT_MODE_SETTINGS: ModeSettings = {
     healthDamage: 25 // 25 health per wrong note
   },
   sandbox: {
-    sessionDuration: 5 / 60, // 5 seconds (converted to minutes)
+    sessionDuration: 5, // 5 minutes
     targetAccuracy: 80,
     targetStreak: 10,
     targetNotes: 20

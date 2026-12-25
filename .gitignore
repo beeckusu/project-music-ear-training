@@ -24,6 +24,10 @@ test-output.txt
 test-results.txt
 nul
 
+# Playwright output
+/test-results/
+/playwright-report/
+
 # Benchmarks
 **/__benchmarks__/
 

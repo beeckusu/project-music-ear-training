@@ -161,6 +161,18 @@ function AppContent() {
     handleScoreUpdate(attempt.isCorrect)
   }
 
+  // NoteIdentification reports sandbox stats after every render. Keep the
+  // previous object when nothing changed so React skips the re-render;
+  // replacing it unconditionally caused an infinite render loop.
+  const handleSandboxStatsUpdate = (next: GameStateUpdateData) => {
+    setSandboxStats(prev =>
+      prev &&
+      (Object.keys(next) as (keyof GameStateUpdateData)[]).every(k => prev[k] === next[k])
+        ? prev
+        : next
+    )
+  }
+
   const resetScore = () => {
     setScore({ correct: 0, total: 0 })
     setGuessHistory([])
@@ -222,7 +234,7 @@ function AppContent() {
           isPaused={gameIsPaused}
           resetTrigger={gameResetTrigger}
           onScoreReset={resetScore}
-          onGameStateUpdate={setSandboxStats}
+          onGameStateUpdate={handleSandboxStatsUpdate}
         />
       </main>
 

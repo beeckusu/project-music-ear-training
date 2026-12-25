@@ -946,10 +946,18 @@ export class GameOrchestrator extends EventEmitter<OrchestratorEvents> {
     } else {
       // Fallback stats calculation
       const correctAttempts = gameMode.correctAttempts || 0;
+      // elapsedTime mirrors the session timer's display value. For a
+      // count-down timer (Sandbox) that's the time *remaining*, so derive the
+      // time actually played from the timer's starting value.
+      const { timerConfig } = this.getContext();
+      const timerValue = gameMode.elapsedTime || 0;
+      const timePlayed = timerConfig.direction === 'down'
+        ? Math.max(0, timerConfig.initialTime - timerValue)
+        : timerValue;
       stats = {
-        completionTime: gameMode.elapsedTime || 0,
+        completionTime: timePlayed,
         accuracy: gameMode.totalAttempts > 0 ? (correctAttempts / gameMode.totalAttempts) * 100 : 0,
-        averageTimePerNote: correctAttempts > 0 ? (gameMode.elapsedTime || 0) / correctAttempts : 0,
+        averageTimePerNote: correctAttempts > 0 ? timePlayed / correctAttempts : 0,
         longestStreak: gameMode.longestStreak || 0,
         totalAttempts: gameMode.totalAttempts || 0,
         correctAttempts: correctAttempts
