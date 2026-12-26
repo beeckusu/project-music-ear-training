@@ -1,0 +1,13 @@
+{
+  // Type-checks the Expo app (routes in src/app and the code they import)
+  // against React Native's types. The Vite web app keeps tsconfig.app.json.
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    // Resolve `./Foo` to `./Foo.native.tsx` when it exists, as the phone bundler does.
+    "moduleSuffixes": [".native", ""]
+  },
+  "include": ["src/app/**/*.ts", "src/app/**/*.tsx", "src/audio/**/*.ts", "src/**/*.native.ts", "src/**/*.native.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "exclude": ["**/*.test.ts", "**/*.test.tsx"]
+}

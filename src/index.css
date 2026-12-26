@@ -26,6 +26,21 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  /* dvh tracks the mobile address bar showing and hiding; 100vh above is the fallback. */
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+  /* Stop iOS enlarging text when the phone rotates to landscape. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Removes the double-tap-to-zoom delay, so rapid taps on keys and answers register as taps. */
+button,
+[role='button'],
+input,
+select,
+label {
+  touch-action: manipulation;
 }
 
 h1 {
@@ -44,8 +59,11 @@ button {
   cursor: pointer;
   transition: border-color 0.25s;
 }
-button:hover {
-  border-color: #646cff;
+/* Gated on a real hover pointer: on touch screens :hover sticks to the last button tapped. */
+@media (hover: hover) {
+  button:hover {
+    border-color: #646cff;
+  }
 }
 button:focus,
 button:focus-visible {

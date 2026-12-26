@@ -106,6 +106,28 @@ describe('SettingsContext - Persistence', () => {
     });
   });
 
+  describe('a saved volume of 0', () => {
+    const defaults = { audio: { volume: 75, instrument: 'synth' } };
+
+    it('is replaced when it is the old default', async () => {
+      setupLocalStorageMock({
+        [STORAGE_KEYS.APP_SETTINGS]: JSON.stringify({ audio: { volume: 0, instrument: 'fm' } }),
+      });
+      const { loadSettingsFromStorage } = await import('./SettingsContext');
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect(loadSettingsFromStorage(defaults as any)).toEqual({ audio: { volume: 75, instrument: 'fm' } });
+    });
+
+    it('is kept when the user chose it', async () => {
+      const { loadSettingsFromStorage, saveSettingsToStorage } = await import('./SettingsContext');
+      const muted = { audio: { volume: 0, instrument: 'synth' } };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      saveSettingsToStorage(muted as any);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect(loadSettingsFromStorage(defaults as any)).toEqual(muted);
+    });
+  });
+
   describe('Save to localStorage', () => {
     it('should save settings when commitPendingSettings is called', async () => {
       const { wrapper, useSettings } = await createTestHelpers();

@@ -1,7 +1,9 @@
 import * as Tone from 'tone';
-import type { Note, Octave, NoteWithOctave, NoteFilter, Chord } from '../types/music';
+import type { Octave, NoteWithOctave, NoteFilter, Chord } from '../types/music';
 import { InstrumentType } from '../types/music';
-import { isNotePlayable, ALL_NOTES } from '../types/music';
+import { getRandomNote, getRandomNoteFromFilter } from './noteSelection';
+
+// The phone build uses audioEngine.native.ts instead of this file.
 
 export class AudioEngine {
   private instruments: Map<InstrumentType, any> = new Map();
@@ -219,33 +221,11 @@ export class AudioEngine {
   }
 
   static getRandomNote(octaveMin: Octave = 3, octaveMax: Octave = 5): NoteWithOctave {
-    const notes: Note[] = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-    const randomNote = notes[Math.floor(Math.random() * notes.length)];
-    const randomOctave = Math.floor(Math.random() * (octaveMax - octaveMin + 1) + octaveMin) as Octave;
-    
-    return { note: randomNote, octave: randomOctave };
+    return getRandomNote(octaveMin, octaveMax);
   }
 
   static getRandomNoteFromFilter(filter: NoteFilter): NoteWithOctave {
-    const { octaveRange } = filter;
-    const playableNotes: NoteWithOctave[] = [];
-
-    // Generate all possible notes within the filter constraints
-    for (let octave = octaveRange.min; octave <= octaveRange.max; octave++) {
-      for (const note of ALL_NOTES) {
-        const noteWithOctave: NoteWithOctave = { note, octave: octave as Octave };
-        if (isNotePlayable(noteWithOctave, filter)) {
-          playableNotes.push(noteWithOctave);
-        }
-      }
-    }
-
-    if (playableNotes.length === 0) {
-      throw new Error('No playable notes available with current filter settings');
-    }
-
-    const randomIndex = Math.floor(Math.random() * playableNotes.length);
-    return playableNotes[randomIndex];
+    return getRandomNoteFromFilter(filter);
   }
 }
 

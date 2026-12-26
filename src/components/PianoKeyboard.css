@@ -49,9 +49,13 @@
   position: relative;
 }
 
-.white-key:hover {
-  background-color: #f0f0f0;
-  transform: translateY(2px);
+/* Hover only for a real hover pointer: on touch screens :hover sticks, leaving the last key tapped looking pressed.
+   Kept before :active and the highlight classes, which share its specificity and must win over it. */
+@media (hover: hover) {
+  .white-key:hover {
+    background-color: #f0f0f0;
+    transform: translateY(2px);
+  }
 }
 
 .white-key:active {
@@ -92,9 +96,11 @@
   transform: translateX(-50%);
 }
 
-.black-key:hover {
-  background-color: #555;
-  transform: translateX(-50%) translateY(2px);
+@media (hover: hover) {
+  .black-key:hover {
+    background-color: #555;
+    transform: translateX(-50%) translateY(2px);
+  }
 }
 
 .black-key:active {

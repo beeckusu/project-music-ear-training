@@ -1,0 +1,19 @@
+{
+  "name": "Music Ear Training App",
+  "short_name": "Ear Trainer",
+  "description": "Ear training and chord training practice.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#667eea",
+  "theme_color": "#667eea",
+  "icons": [
+    {
+      "src": "/vite.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

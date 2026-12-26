@@ -204,7 +204,7 @@ export const DEFAULT_NOTE_FILTER: NoteFilter = {
 };
 
 export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
-  volume: 0,
+  volume: 75,
   instrument: InstrumentType.SYNTH
 };
 

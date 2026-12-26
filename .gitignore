@@ -41,3 +41,18 @@ nul
 *.njsproj
 *.sln
 *.sw?
+
+# Expo
+.expo/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.tsbuildinfo
+# Native folders are generated from app.json (Continuous Native Generation)
+/ios
+/android

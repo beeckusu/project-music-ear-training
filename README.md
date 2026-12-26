@@ -50,6 +50,22 @@ npm run build
 
 This will create a `dist` folder with the production build.
 
+### Phone app (Expo, in progress)
+
+The app is moving to Expo so it runs on iPhone and Android. Ear training (Sandbox, Rush and Survival) works on the phone, with the same screens as the web app; chord training and all settings tabs except Modes are still web-only. The web app above keeps working throughout.
+
+The phone and the web share the game code (`src/game`, `src/machines`, `src/contexts`). Where a web component can't run on a phone, it has a phone twin beside it, `Foo.native.tsx` next to `Foo.tsx`, with the same props: React Native's bundler picks the `.native` file and Vite never sees it. The phone screens themselves live in `src/app/`.
+
+The synth uses `react-native-audio-api`, which is native code, so the app runs in a development build rather than Expo Go:
+
+```bash
+npx eas-cli@latest init                                              # once: links the app to your Expo account
+npx eas-cli@latest build --profile development --platform android    # install the APK it produces on your phone
+npm start                                                            # then open the app; it loads the code from here
+```
+
+`npm run typecheck:native` type-checks the phone app.
+
 ## How to Use
 
 ### Ear Training Mode

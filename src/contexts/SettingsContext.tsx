@@ -44,6 +44,13 @@ export function deepMerge<T extends Record<string, unknown>>(target: T, source: 
 }
 
 /**
+ * Marks settings saved since the default volume stopped being 0. Without it, a
+ * saved 0 is that old default rather than the user's choice, so it is dropped
+ * and the current default applies.
+ */
+const VOLUME_CHOSEN = 'volumeChosen';
+
+/**
  * Load settings from localStorage, merging with defaults.
  * @internal Exported for testing
  */
@@ -59,7 +66,12 @@ export function loadSettingsFromStorage(defaults: AppSettings): AppSettings {
       return defaults;
     }
 
-    return deepMerge(defaults, parsed as Partial<AppSettings>);
+    const { [VOLUME_CHOSEN]: volumeChosen, ...saved } = parsed;
+    if (!volumeChosen && saved.audio?.volume === 0) {
+      saved.audio = { ...saved.audio, volume: undefined };
+    }
+
+    return deepMerge(defaults, saved as Partial<AppSettings>);
   } catch {
     return defaults;
   }
@@ -71,7 +83,7 @@ export function loadSettingsFromStorage(defaults: AppSettings): AppSettings {
  */
 export function saveSettingsToStorage(settings: AppSettings): void {
   try {
-    localStorage.setItem(STORAGE_KEYS.APP_SETTINGS, JSON.stringify(settings));
+    localStorage.setItem(STORAGE_KEYS.APP_SETTINGS, JSON.stringify({ ...settings, [VOLUME_CHOSEN]: true }));
   } catch {
     // Silently fail on quota exceeded or other storage errors
   }
