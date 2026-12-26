@@ -328,7 +328,8 @@ describe('Session Actions: Events', () => {
 
       await orchestrator.startNewRound();
       currentNote = getNoteFromRoundStart(eventSpies);
-      const wrongNote = { note: 'D' as const, octave: 4 };
+      // Pick a note that differs from the random one, or the "wrong" guess can land.
+      const wrongNote = { note: currentNote!.note === 'D' ? ('E' as const) : ('D' as const), octave: 4 };
       orchestrator.submitGuess(wrongNote); // Incorrect
       advanceRound(orchestrator);
 

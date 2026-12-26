@@ -2,9 +2,8 @@
  * Phone version of SettingsModal (picked by React Native's bundler). Same
  * props, same header, tabs and first-time setup flow as the web modal.
  *
- * Only the Modes tab works on the phone so far; the others say so. The web
- * Modes tab also shows each mode's own options (session length, targets), and
- * those aren't ported yet either.
+ * Every tab but Chords works on the phone. The chord modes aren't registered
+ * there yet (see noteTrainingModes.native.ts), so the Chords tab never shows.
  */
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -12,6 +11,9 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { SETTINGS_TABS, TRAINING_MODES, type SettingsTab } from '../constants';
 import { modeRegistry } from '../game/ModeRegistry';
 import { useSettings } from '../hooks/useSettings';
+import AudioSettings from './settings/AudioSettings';
+import NoteRangeSettings from './settings/NoteRangeSettings';
+import TimingSettings from './settings/TimingSettings';
 import { colors, gradients, MIN_TAP } from '../native/theme';
 import type { ModeType } from '../types/game';
 
@@ -29,11 +31,13 @@ const TABS = [
 
 export default function SettingsModal({ onRestartGame }: SettingsModalProps) {
   const { isSettingsOpen, closeSettings, isFirstTimeSetup, defaultTab, pendingSettings } = useSettings();
-  const [activeTab, setActiveTab] = useState<SettingsTab>(SETTINGS_TABS.MODES);
+  const [chosenTab, setChosenTab] = useState<SettingsTab>(SETTINGS_TABS.MODES);
   const tabs = TABS.filter((tab) => (tab.supportedModes as readonly string[]).includes(pendingSettings.trainingType));
+  // A tab the current training type doesn't offer falls back to the first one, as on the web.
+  const activeTab = tabs.some((tab) => tab.id === chosenTab) ? chosenTab : (tabs[0]?.id ?? SETTINGS_TABS.MODES);
 
   useEffect(() => {
-    if (isSettingsOpen && defaultTab) setActiveTab(defaultTab as SettingsTab);
+    if (isSettingsOpen && defaultTab) setChosenTab(defaultTab as SettingsTab);
   }, [isSettingsOpen, defaultTab]);
 
   return (
@@ -66,7 +70,7 @@ export default function SettingsModal({ onRestartGame }: SettingsModalProps) {
                   key={tab.id}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: active }}
-                  onPress={() => setActiveTab(tab.id)}
+                  onPress={() => setChosenTab(tab.id)}
                   style={[styles.tab, active && styles.tabActive]}
                 >
                   <Text style={styles.tabIcon}>{tab.icon}</Text>
@@ -77,16 +81,27 @@ export default function SettingsModal({ onRestartGame }: SettingsModalProps) {
           </View>
 
           <ScrollView contentContainerStyle={styles.content}>
-            {activeTab === SETTINGS_TABS.MODES ? (
-              <ModesTab onRestartGame={onRestartGame} />
-            ) : (
-              <Text style={styles.notYet}>This tab isn’t on the phone yet. It uses the default settings for now.</Text>
-            )}
+            <TabContent tab={activeTab} onRestartGame={onRestartGame} />
           </ScrollView>
         </Pressable>
       </Pressable>
     </Modal>
   );
+}
+
+function TabContent({ tab, onRestartGame }: { tab: SettingsTab; onRestartGame?: () => void }) {
+  switch (tab) {
+    case SETTINGS_TABS.MODES:
+      return <ModesTab onRestartGame={onRestartGame} />;
+    case SETTINGS_TABS.NOTES:
+      return <NoteRangeSettings />;
+    case SETTINGS_TABS.TIMING:
+      return <TimingSettings />;
+    case SETTINGS_TABS.AUDIO:
+      return <AudioSettings />;
+    default:
+      return <Text style={styles.notYet}>This tab isn’t on the phone yet.</Text>;
+  }
 }
 
 /** The phone version of ModeSelector. */
@@ -101,6 +116,9 @@ function ModesTab({ onRestartGame }: { onRestartGame?: () => void }) {
     commitPendingSettings,
   } = useSettings();
   const selectedMode = pendingSettings.modes.selectedMode;
+  // The mode's own options. Each mode registers its web settings component, and
+  // the phone bundler swaps in the .native twin next to it.
+  const ModeOptions = selectedMode ? modeRegistry.get(selectedMode)?.settingsComponent : undefined;
 
   const selectMode = (mode: ModeType) => {
     updateModeSettings({ selectedMode: mode });
@@ -152,6 +170,12 @@ function ModesTab({ onRestartGame }: { onRestartGame?: () => void }) {
           );
         })}
       </View>
+
+      {ModeOptions && (
+        <View style={styles.modeOptions}>
+          <ModeOptions />
+        </View>
+      )}
 
       {isFirstTimeSetup ? (
         <View style={styles.firstTimeActions}>
@@ -234,6 +258,7 @@ const styles = StyleSheet.create({
   firstTimeTitle: { color: 'white', fontSize: 20, fontWeight: '700', textAlign: 'center', marginBottom: 8 },
   firstTimeText: { color: 'white', opacity: 0.9, fontSize: 15, textAlign: 'center' },
   modeGrid: { gap: 16, marginVertical: 16 },
+  modeOptions: { marginTop: 8, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#e0e0e0' },
   modeCard: {
     flexDirection: 'row',
     alignItems: 'center',

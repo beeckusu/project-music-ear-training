@@ -13,7 +13,8 @@ export function getRandomNote(octaveMin: Octave = 3, octaveMax: Octave = 5): Not
   return { note: randomNote, octave: randomOctave };
 }
 
-export function getRandomNoteFromFilter(filter: NoteFilter): NoteWithOctave {
+/** Every note, in every octave of the range, that the filter lets a round pick. */
+export function getPlayableNotes(filter: NoteFilter): NoteWithOctave[] {
   const { octaveRange } = filter;
   const playableNotes: NoteWithOctave[] = [];
 
@@ -25,6 +26,12 @@ export function getRandomNoteFromFilter(filter: NoteFilter): NoteWithOctave {
       }
     }
   }
+
+  return playableNotes;
+}
+
+export function getRandomNoteFromFilter(filter: NoteFilter): NoteWithOctave {
+  const playableNotes = getPlayableNotes(filter);
 
   if (playableNotes.length === 0) {
     throw new Error('No playable notes available with current filter settings');
