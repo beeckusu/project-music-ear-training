@@ -10,7 +10,8 @@
     },
     "android": {
       "package": "com.musicpractice.app",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": []
     },
     "plugins": [
       "expo-router",
@@ -29,6 +30,20 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "a38df1d6-6e82-428d-9ab7-1ca30b4c1881"
+      }
+    },
+    "owner": "beeckusu",
+    "updates": {
+      "url": "https://u.expo.dev/a38df1d6-6e82-428d-9ab7-1ca30b4c1881"
     }
   }
 }
